@@ -1,0 +1,57 @@
+# configs/data.yaml
+# GeoFM-Poverty — Data ingestion & preprocessing configuration
+
+sentinel2:
+  bands: ["B2", "B3", "B4", "B5", "B6", "B7", "B8", "B8A", "B11", "B12"]
+  resolution_m: 10
+  tile_size_px: 256
+  cloud_cover_max: 20          # % max cloud cover per scene
+  composite_method: "median"   # "median" | "mosaic"
+  date_ranges:
+    - ["2018-01-01", "2018-12-31"]
+    - ["2019-01-01", "2019-12-31"]
+    - ["2020-01-01", "2020-12-31"]
+    - ["2021-01-01", "2021-12-31"]
+    - ["2022-01-01", "2022-12-31"]
+    - ["2023-01-01", "2023-12-31"]
+
+viirs:
+  product: "NOAA/VIIRS/DNB/MONTHLY_V1/VCMCFG"
+  band: "avg_rad"
+  resolution_m: 500
+
+normalization:
+  method: "percentile"         # Clip to [2nd, 98th] percentile per band
+  per_channel: true
+
+gee:
+  project_id: null             # Set via env: GEE_PROJECT_ID
+  export_bucket: null          # Set via env: GCS_BUCKET
+  export_scale: 10
+  max_pixels: 1e10
+
+world_bank:
+  indicator: "SI.POV.DDAY"    # Poverty headcount ratio at $2.15/day
+  dhs_wealth_index: true
+  admin_level: 2               # Admin-2 (district/county level)
+  gadm_version: "4.1"
+
+countries:
+  # 50 countries spanning Africa, Asia, Latin America
+  pretrain: [
+    "KEN","ETH","GHA","NGA","TZA","UGA","ZMB","MOZ","MDG","MLI",
+    "SEN","CIV","CMR","ZWE","RWA","MWI","BFA","NER","GIN","TGO",
+    "BGD","NPL","KHM","LAO","MMR","TJK","KGZ","UZB","MNG","AFG",
+    "HTI","HND","NIC","BOL","GTM","PRY","SLV","PER","ECU","COL",
+    "IND","PAK","IDN","PHL","VNM","THA","LKA","BEN","ZAF","EGY"
+  ]
+  finetune_train: [
+    "KEN","ETH","GHA","NGA","TZA","UGA","ZMB","MOZ","MDG","MLI",
+    "BGD","NPL","KHM","LAO","MMR","HTI","HND","NIC","BOL","GTM",
+    "IND","PAK","IDN","PHL","VNM","BEN","SEN","CIV","CMR","ZWE"
+  ]
+  finetune_val: ["RWA","MWI","BFA","NER","GIN","TJK","KGZ","PRY","SLV","PER"]
+  zeroshot: [
+    "TGO","GNB","SLE","LBR","CAF","COD","SSD","COG","GAB","AGO",
+    "LSO","SWZ","DJI","ERI","SOM","TCD","MRT","GMB","GNQ","COM"
+  ]

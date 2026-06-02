@@ -1,0 +1,96 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "geofm-poverty"
+version = "0.1.0"
+description = "Geospatial Foundation Model for Poverty Nowcasting"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+
+dependencies = [
+    # Core ML
+    "torch>=2.1.0",
+    "torchvision>=0.16.0",
+    "timm>=0.9.12",           # ViT backbones
+    "einops>=0.7.0",          # Tensor manipulation
+
+    # Geospatial
+    "earthengine-api>=0.1.380",
+    "geemap>=0.30.0",
+    "rasterio>=1.3.9",
+    "geopandas>=0.14.0",
+    "shapely>=2.0.0",
+    "pyproj>=3.6.0",
+    "h3>=3.7.6",              # Hex grid indexing
+
+    # Data
+    "numpy>=1.26.0",
+    "pandas>=2.1.0",
+    "xarray>=2023.12.0",
+    "h5py>=3.10.0",
+    "dask[array]>=2023.12.0",
+    "wbgapi>=1.0.12",         # World Bank API
+
+    # Training & tracking
+    "wandb>=0.16.0",
+    "omegaconf>=2.3.0",       # YAML config management
+    "hydra-core>=1.3.2",
+    "accelerate>=0.25.0",     # Multi-GPU / mixed precision
+
+    # Evaluation
+    "scikit-learn>=1.3.0",
+    "scipy>=1.11.0",
+
+    # Visualization
+    "matplotlib>=3.8.0",
+    "umap-learn>=0.5.5",
+    "plotly>=5.18.0",
+    "grad-cam>=1.4.8",        # GradCAM for attention viz
+
+    # Utils
+    "tqdm>=4.66.0",
+    "rich>=13.7.0",
+    "pydantic>=2.5.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-cov>=4.1.0",
+    "ruff>=0.1.0",
+    "black>=23.12.0",
+    "mypy>=1.8.0",
+    "pre-commit>=3.6.0",
+    "ipykernel>=6.27.0",
+    "jupyter>=1.0.0",
+]
+dashboard = [
+    "fastapi>=0.109.0",
+    "uvicorn[standard]>=0.25.0",
+    "httpx>=0.26.0",
+    "faiss-cpu>=1.7.4",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+select = ["E", "F", "I", "N", "W"]
+
+[tool.black]
+line-length = 100
+target-version = ["py310"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --cov=src --cov-report=term-missing"
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true

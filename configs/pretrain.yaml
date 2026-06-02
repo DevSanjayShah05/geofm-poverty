@@ -1,0 +1,67 @@
+# configs/pretrain.yaml
+# GeoFM-Poverty — Pretraining configuration
+# Managed by Hydra. Override from CLI: python scripts/pretrain.py model.embed_dim=384
+
+defaults:
+  - _self_
+
+# ── Experiment ──────────────────────────────────────────────
+experiment:
+  name: "geofm_pretrain_v1"
+  seed: 42
+  debug: false          # If true: 10 steps, no wandb, tiny batch
+
+# ── Data ────────────────────────────────────────────────────
+data:
+  root: "data/processed"
+  tile_size: 256         # pixels
+  num_channels: 10       # Sentinel-2 bands B2–B8A + B11 + B12 + VIIRS
+  temporal_gap_months: [3, 6, 12]   # Allowed gaps for (t1,t2) pairs
+  hard_negative_change_threshold: 0.15   # NDVI/NDBI change for hard negatives
+  num_workers: 8
+  prefetch_factor: 2
+  countries_train: "data/splits/pretrain_countries.txt"
+
+# ── Model ────────────────────────────────────────────────────
+model:
+  backbone: "vit_base_patch16_224"   # timm model name
+  pretrained_weights: "satmae"       # "satmae" | "dinov2" | "imagenet" | null
+  embed_dim: 768
+  num_heads: 12
+  depth: 12
+  patch_size: 16
+  in_chans: 10                       # Override timm default of 3
+  mask_ratio: 0.75                   # MAE mask ratio
+
+# ── Loss ─────────────────────────────────────────────────────
+loss:
+  mae_weight: 1.0
+  contrastive_weight: 0.5            # λ for temporal contrastive term
+  temperature: 0.07                  # InfoNCE temperature
+  contrastive_mode: "temporal"       # "temporal" | "mae_only" | "contrastive_only"
+
+# ── Optimizer ────────────────────────────────────────────────
+optimizer:
+  name: "adamw"
+  lr: 1.5e-4
+  weight_decay: 0.05
+  betas: [0.9, 0.95]
+  warmup_epochs: 40
+  min_lr: 1.0e-6
+
+# ── Training ─────────────────────────────────────────────────
+training:
+  epochs: 200
+  batch_size: 128              # Per GPU
+  gradient_clip: 1.0
+  mixed_precision: "bf16"      # "bf16" | "fp16" | "no"
+  checkpoint_every: 10         # Epochs
+  linear_probe_every: 10       # Run linear probe eval on poverty labels
+  output_dir: "checkpoints/pretrain"
+
+# ── wandb ────────────────────────────────────────────────────
+wandb:
+  project: "geofm-poverty"
+  entity: null                 # Set via env: WANDB_ENTITY
+  tags: ["pretrain", "vit-b", "sentinel2"]
+  log_images_every: 20         # Log reconstruction samples every N epochs

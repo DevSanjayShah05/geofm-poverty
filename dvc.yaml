@@ -1,0 +1,31 @@
+stages:
+  ingest:
+    cmd: python scripts/ingest_gee.py --all-countries --year 2022
+    deps:
+      - scripts/ingest_gee.py
+      - configs/data.yaml
+    outs:
+      - data/raw:
+          cache: true
+          persist: true
+
+  tile:
+    cmd: python scripts/tile_geotiffs.py --input data/raw --output data/processed
+    deps:
+      - scripts/tile_geotiffs.py
+      - data/raw
+    outs:
+      - data/processed:
+          cache: true
+
+  splits:
+    cmd: python scripts/make_splits.py --config configs/data.yaml --output data/splits
+    deps:
+      - scripts/make_splits.py
+      - configs/data.yaml
+    outs:
+      - data/splits/pretrain_countries.txt
+      - data/splits/finetune_train_countries.txt
+      - data/splits/finetune_val_countries.txt
+      - data/splits/zeroshot_countries.txt
+      - data/splits/poverty_labels_admin2.parquet

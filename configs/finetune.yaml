@@ -1,0 +1,59 @@
+# configs/finetune.yaml
+# GeoFM-Poverty — Fine-tuning & evaluation configuration
+
+defaults:
+  - _self_
+
+experiment:
+  name: "geofm_finetune_v1"
+  seed: 42
+
+data:
+  root: "data/processed"
+  labels_path: "data/splits/poverty_labels_admin2.parquet"
+  countries_train: "data/splits/finetune_train_countries.txt"
+  countries_val: "data/splits/finetune_val_countries.txt"
+  countries_zeroshot: "data/splits/zeroshot_countries.txt"   # 20 held-out
+  tiles_per_admin2: 64        # Sample N tiles per admin-2 region, average embeddings
+  num_workers: 4
+
+model:
+  checkpoint: "checkpoints/pretrain/geofm_epoch200.pt"
+  head: "linear"              # "linear" | "mlp" | "attention_pool"
+  freeze_backbone: false      # Fine-tune full model
+  freeze_epochs: 5            # Freeze backbone for first N epochs, then unfreeze
+
+optimizer:
+  name: "adamw"
+  lr: 1.0e-4
+  weight_decay: 0.01
+  warmup_epochs: 5
+
+training:
+  epochs: 50
+  batch_size: 64
+  mixed_precision: "bf16"
+  output_dir: "checkpoints/finetune"
+
+# Baselines to run automatically for Table 1
+baselines:
+  - name: "nighttime_lights_regression"
+    type: "sklearn_ridge"
+    features: "viirs_mean"
+  - name: "imagenet_vit_finetuned"
+    type: "timm_vit"
+    pretrained_weights: "imagenet"
+  - name: "satmae_finetuned"
+    type: "timm_vit"
+    pretrained_weights: "satmae"
+
+evaluation:
+  metrics: ["r2", "pearson_r", "mae", "rmse"]
+  aggregation: "admin2_mean"  # Average tile predictions to admin-2 level
+  output_dir: "results"
+  save_predictions: true
+  generate_maps: true         # Produce GeoJSON for dashboard
+
+wandb:
+  project: "geofm-poverty"
+  tags: ["finetune", "evaluation"]
